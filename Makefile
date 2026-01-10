@@ -1,58 +1,44 @@
-# Makefile for Mole
+# Mole Windows - Makefile
+# Build Go tools for Windows
 
-.PHONY: all build clean release
+.PHONY: all build clean analyze status
 
-# Output directory
-BIN_DIR := bin
-
-# Go toolchain
-GO ?= go
-GO_DOWNLOAD_RETRIES ?= 3
-
-# Binaries
-ANALYZE := analyze
-STATUS := status
-
-# Source directories
-ANALYZE_SRC := ./cmd/analyze
-STATUS_SRC := ./cmd/status
-
-# Build flags
-LDFLAGS := -s -w
-
+# Default target
 all: build
 
-# Download modules with retries to mitigate transient proxy/network EOF errors.
-mod-download:
-	@attempt=1; \
-	while [ $$attempt -le $(GO_DOWNLOAD_RETRIES) ]; do \
-		echo "Downloading Go modules ($$attempt/$(GO_DOWNLOAD_RETRIES))..."; \
-		if $(GO) mod download; then \
-			exit 0; \
-		fi; \
-		sleep $$((attempt * 2)); \
-		attempt=$$((attempt + 1)); \
-	done; \
-	echo "Go module download failed after $(GO_DOWNLOAD_RETRIES) attempts"; \
-	exit 1
+# Build both tools
+build: analyze status
 
-# Local build (current architecture)
-build: mod-download
-	@echo "Building for local architecture..."
-	$(GO) build -ldflags="$(LDFLAGS)" -o $(BIN_DIR)/$(ANALYZE)-go $(ANALYZE_SRC)
-	$(GO) build -ldflags="$(LDFLAGS)" -o $(BIN_DIR)/$(STATUS)-go $(STATUS_SRC)
+# Build analyze tool
+analyze:
+	@echo "Building analyze..."
+	@go build -o bin/analyze.exe ./cmd/analyze/
 
-# Release build targets (run on native architectures for CGO support)
-release-amd64: mod-download
-	@echo "Building release binaries (amd64)..."
-	GOOS=darwin GOARCH=amd64 $(GO) build -ldflags="$(LDFLAGS)" -o $(BIN_DIR)/$(ANALYZE)-darwin-amd64 $(ANALYZE_SRC)
-	GOOS=darwin GOARCH=amd64 $(GO) build -ldflags="$(LDFLAGS)" -o $(BIN_DIR)/$(STATUS)-darwin-amd64 $(STATUS_SRC)
+# Build status tool
+status:
+	@echo "Building status..."
+	@go build -o bin/status.exe ./cmd/status/
 
-release-arm64: mod-download
-	@echo "Building release binaries (arm64)..."
-	GOOS=darwin GOARCH=arm64 $(GO) build -ldflags="$(LDFLAGS)" -o $(BIN_DIR)/$(ANALYZE)-darwin-arm64 $(ANALYZE_SRC)
-	GOOS=darwin GOARCH=arm64 $(GO) build -ldflags="$(LDFLAGS)" -o $(BIN_DIR)/$(STATUS)-darwin-arm64 $(STATUS_SRC)
-
+# Clean build artifacts
 clean:
-	@echo "Cleaning binaries..."
-	rm -f $(BIN_DIR)/$(ANALYZE)-* $(BIN_DIR)/$(STATUS)-* $(BIN_DIR)/$(ANALYZE)-go $(BIN_DIR)/$(STATUS)-go
+	@echo "Cleaning..."
+	@rm -f bin/analyze.exe bin/status.exe
+
+# Install (copy to PATH)
+install: build
+	@echo "Installing to $(USERPROFILE)/bin..."
+	@mkdir -p "$(USERPROFILE)/bin"
+	@cp bin/analyze.exe "$(USERPROFILE)/bin/"
+	@cp bin/status.exe "$(USERPROFILE)/bin/"
+
+# Run tests
+test:
+	@go test -v ./...
+
+# Format code
+fmt:
+	@go fmt ./...
+
+# Vet code
+vet:
+	@go vet ./...
