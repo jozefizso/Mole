@@ -58,7 +58,10 @@ func (c *Collector) collectGPU(now time.Time) ([]GPUStatus, error) {
 
 	out, err := runCmd(ctx, "nvidia-smi", "--query-gpu=utilization.gpu,memory.used,memory.total,name", "--format=csv,noheader,nounits")
 	if err != nil {
-		return nil, err
+		return []GPUStatus{{
+			Name: "GPU metrics unavailable",
+			Note: "nvidia-smi query failed",
+		}}, nil
 	}
 
 	var gpus []GPUStatus

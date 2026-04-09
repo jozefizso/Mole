@@ -12,6 +12,10 @@ GO_DOWNLOAD_RETRIES ?= 3
 # Binaries
 ANALYZE := analyze
 STATUS := status
+BIN_EXT :=
+ifeq ($(OS),Windows_NT)
+BIN_EXT := .exe
+endif
 
 # Source directories
 ANALYZE_SRC := ./cmd/analyze
@@ -39,8 +43,8 @@ mod-download:
 # Local build (current architecture)
 build: mod-download
 	@echo "Building for local architecture..."
-	$(GO) build -ldflags="$(LDFLAGS)" -o $(BIN_DIR)/$(ANALYZE)-go $(ANALYZE_SRC)
-	$(GO) build -ldflags="$(LDFLAGS)" -o $(BIN_DIR)/$(STATUS)-go $(STATUS_SRC)
+	$(GO) build -ldflags="$(LDFLAGS)" -o $(BIN_DIR)/$(ANALYZE)-go$(BIN_EXT) $(ANALYZE_SRC)
+	$(GO) build -ldflags="$(LDFLAGS)" -o $(BIN_DIR)/$(STATUS)-go$(BIN_EXT) $(STATUS_SRC)
 
 # Release build targets (run on native architectures for CGO support)
 release-amd64: mod-download
@@ -55,4 +59,4 @@ release-arm64: mod-download
 
 clean:
 	@echo "Cleaning binaries..."
-	rm -f $(BIN_DIR)/$(ANALYZE)-* $(BIN_DIR)/$(STATUS)-* $(BIN_DIR)/$(ANALYZE)-go $(BIN_DIR)/$(STATUS)-go
+	rm -f $(BIN_DIR)/$(ANALYZE)-* $(BIN_DIR)/$(STATUS)-* $(BIN_DIR)/$(ANALYZE)-go $(BIN_DIR)/$(STATUS)-go $(BIN_DIR)/$(ANALYZE)-go.exe $(BIN_DIR)/$(STATUS)-go.exe

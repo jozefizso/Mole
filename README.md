@@ -1,6 +1,6 @@
 <div align="center">
   <h1>Mole</h1>
-  <p><em>Deep clean and optimize your Mac.</em></p>
+  <p><em>Deep clean and optimize your Mac or Windows PC.</em></p>
 </div>
 
 <p align="center">
@@ -26,20 +26,32 @@
 
 ## Quick Start
 
-**Install via Homebrew**
+**macOS install via Homebrew**
 
 ```bash
 brew install mole
 ```
 
-**Or via script**
+**macOS install via script**
 
 ```bash
 # Optional args: -s latest for main branch code, -s 1.17.0 for specific version
 curl -fsSL https://raw.githubusercontent.com/tw93/mole/main/install.sh | bash
 ```
 
-> Note: Mole is built for macOS. An experimental Windows version is available in the [windows branch](https://github.com/tw93/Mole/tree/windows) for early adopters.
+**Windows install via PowerShell**
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\install.ps1 -AddToPath
+```
+
+**Or Windows quick install**
+
+```powershell
+iwr -useb https://raw.githubusercontent.com/tw93/Mole/main/quick-install.ps1 | iex
+```
+
+> Note: Windows support is experimental. Use `mole.ps1` or the PowerShell installers on Windows; `touchid`, `completion`, and `installer` remain macOS-only.
 
 **Run**
 

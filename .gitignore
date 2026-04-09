@@ -63,6 +63,8 @@ mole-analyze
 # Go binaries
 bin/analyze-go
 bin/status-go
+bin/analyze.exe
+bin/status.exe
 bin/analyze-darwin-*
 bin/status-darwin-*
 
